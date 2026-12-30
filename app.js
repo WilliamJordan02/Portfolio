@@ -215,38 +215,124 @@ function initApp() {
     }
 
     /* ==========================================================================
-       LOGIQUE DU FORMULAIRE DE CONTACT (SIMULATION)
+       LOGIQUE DU FORMULAIRE DE CONTACT (API FORMSUBMIT -> wanguilediop@gmail.com)
        ========================================================================== */
-    const contactForm = document.getElementById('brutalist-contact-form');
+    const contactCardBody = document.querySelector('.contact-form-card .card-body');
+    const contactForm = contactCardBody ? contactCardBody.querySelector('#brutalist-contact-form') : null;
+    const statusBox = contactCardBody ? contactCardBody.querySelector('#contact-form-status') : null;
     const receiptBox = document.getElementById('contact-receipt');
-    
-    if (contactForm && receiptBox) {
-        contactForm.addEventListener('submit', (e) => {
+
+    const setFormStatus = (type, message) => {
+        if (!statusBox) return;
+        statusBox.className = `form-status-msg is-${type}`;
+        statusBox.textContent = message;
+    };
+
+    if (contactForm) {
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
-            const nameInput = document.getElementById('form-name').value;
-            const msgInput = document.getElementById('form-message').value;
-            
-            // Remplir le reçu
-            document.getElementById('receipt-sender').textContent = nameInput;
-            
-            // Format de date simple
-            const d = new Date();
-            const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-            document.getElementById('receipt-date').textContent = dateStr;
-            
-            // Limiter la taille du message affiché sur le reçu
-            let shortMsg = msgInput;
-            if (shortMsg.length > 100) {
-                shortMsg = shortMsg.substring(0, 100) + '...';
+
+            const honeyInput = contactForm.querySelector('input[name="_honey"]');
+            if (honeyInput && honeyInput.value) {
+                return;
             }
-            document.getElementById('receipt-msg-body').textContent = shortMsg;
-            
-            // Afficher le reçu
-            receiptBox.classList.remove('hidden');
-            
-            // Effacer le formulaire
-            contactForm.reset();
+
+            const nameInput = document.getElementById('form-name').value.trim();
+            const emailInput = document.getElementById('form-email').value.trim();
+            const subjectInput = document.getElementById('form-subject').value.trim();
+            const msgInput = document.getElementById('form-message').value.trim();
+
+            if (!nameInput || !emailInput || !msgInput) {
+                setFormStatus('error', 'Veuillez remplir tous les champs obligatoires (*).');
+                return;
+            }
+
+            const apiSubject = document.getElementById('form-api-subject');
+            if (apiSubject) {
+                apiSubject.value = subjectInput
+                    ? `[Portfolio] ${subjectInput}`
+                    : `[Portfolio] Nouveau message de ${nameInput}`;
+            }
+
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="btn-text">ENVOI EN COURS... / <span lang="ja">送信中</span></span>';
+            }
+            setFormStatus('loading', 'Transmission du message en cours...');
+
+            try {
+                const formData = new FormData(contactForm);
+                const endpoint = contactForm.getAttribute('action') || 'https://formsubmit.co/ajax/wanguilediop@gmail.com';
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json().catch(() => ({}));
+                const isSuccess = response.ok && (result.success === true || result.success === 'true');
+
+                if (!isSuccess) {
+                    if (result.message && /activat/i.test(result.message)) {
+                        setFormStatus(
+                            'error',
+                            "Activation requise : un email de confirmation FormSubmit vient d'être envoyé à wanguilediop@gmail.com. Cliquez sur le lien pour activer la réception."
+                        );
+                    } else {
+                        setFormStatus(
+                            'error',
+                            result.message || "Impossible d'envoyer le message pour le moment. Vous pouvez écrire directement à wanguilediop@gmail.com."
+                        );
+                    }
+                    return;
+                }
+
+                setFormStatus('success', 'Message envoyé avec succès à wanguilediop@gmail.com !');
+
+                // Remplir et afficher la fiche de transmission
+                if (receiptBox) {
+                    const senderEl = document.getElementById('receipt-sender');
+                    const dateEl = document.getElementById('receipt-date');
+                    const msgEl = document.getElementById('receipt-msg-body');
+
+                    if (senderEl) senderEl.textContent = nameInput;
+
+                    if (dateEl) {
+                        const d = new Date();
+                        const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                        dateEl.textContent = dateStr;
+                    }
+
+                    if (msgEl) {
+                        let shortMsg = msgInput;
+                        if (shortMsg.length > 100) {
+                            shortMsg = shortMsg.substring(0, 100) + '...';
+                        }
+                        msgEl.textContent = shortMsg;
+                    }
+
+                    receiptBox.classList.remove('hidden');
+                }
+
+                contactForm.reset();
+            } catch (error) {
+                console.error("Erreur lors de l'envoi du formulaire :", error);
+                setFormStatus(
+                    'error',
+                    "Erreur réseau lors de l'envoi. Vérifiez votre connexion (ou hébergez la page en HTTP/HTTPS) puis réessayez."
+                );
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHTML;
+                }
+            }
         });
     }
 

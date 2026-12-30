@@ -1261,6 +1261,26 @@ body::before {
 .receipt-msg-box { background-color: var(--bg-cream); border: 2px solid #121212; padding: 1rem; margin: 1.2rem 0; }
 .receipt-stamp { border: 3px solid var(--accent-red); color: var(--accent-red); font-family: var(--font-japanese); font-size: 1.1rem; font-weight: 900; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transform: rotate(15deg); margin: 0.4rem 0; box-shadow: inset 0 0 0 1px var(--accent-red); }
 
+.btn-submit-form:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+.form-status-msg {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border: var(--border-width) solid var(--border-color);
+    box-shadow: 4px 4px 0px 0px var(--border-color);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+.form-status-msg.hidden { display: none; }
+.form-status-msg.is-loading { background-color: var(--bg-cream); color: var(--text-dark); }
+.form-status-msg.is-success { background-color: var(--accent-green); color: var(--text-white); }
+.form-status-msg.is-error { background-color: var(--accent-red); color: var(--text-white); }
+
 /* ==========================================================================
    PIED DE PAGE (FOOTER)
    ========================================================================== */
