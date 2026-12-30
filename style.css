@@ -1251,7 +1251,7 @@ body::before {
 .net-lbl { font-family: var(--font-heading); font-weight: 900; }
 .net-val { color: var(--text-white); text-decoration: underline; font-weight: 700; }
 
-.retro-receipt { background-color: #fff; border: var(--border-width) solid #121212; padding: 2rem; }
+.retro-receipt { background-color: #fff; color: #000000; border: var(--border-width) solid #121212; padding: 2rem; }
 .retro-receipt.hidden { display: none; }
 .receipt-header { text-align: center; margin-bottom: 1.5rem; }
 .receipt-header h4 { font-family: var(--font-japanese); font-weight: 900; font-size: 1.25rem; }
